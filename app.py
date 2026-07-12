@@ -18,6 +18,9 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+if "api_notified" not in st.session_state:
+    st.session_state.api_notified = False
+
 # --- Sidebar: API Key and Navigation ---
 try:
     api_key = st.secrets["GEMINI_API_KEY"]
@@ -31,17 +34,19 @@ with st.sidebar:
         st.markdown("Please enter your Google Gemini API key to proceed. [Get a free API key here](https://aistudio.google.com/app/apikey)")
         api_key = st.text_input("Gemini API Key", type="password", placeholder="AIzaSy...")
     else:
-        st.success("API Key successfully loaded securely!")
+        if not st.session_state.api_notified:
+            st.toast("API Key successfully loaded securely!", icon="✅")
+            st.session_state.api_notified = True
     
     if api_key:
         try:
             genai.configure(api_key=api_key)
         except Exception as e:
-            st.error(f"Error configuring API key: {e}")
+            st.toast(f"Error configuring API key: {e}", icon="❌")
             
     st.divider()
     st.title("🧭 Navigation")
-    page = st.radio("Go to", ["Writing Grader", "Reading Practice", "SSP Practice"])
+    page = st.radio("Go to", ["Home", "Writing Grader", "Reading Practice", "SSP Practice"])
 
 # --- Helper Function for Gemini ---
 def get_gemini_response(prompt, json_mode=False):
@@ -74,8 +79,23 @@ def get_gemini_response(prompt, json_mode=False):
         st.error(f"Error initializing API: {e}")
         return None
 
+# --- Page 0: Home ---
+if page == "Home":
+    st.title("Welcome to the 107 ELS Assistant 🎓")
+    st.markdown("""
+    This intelligent application is designed to help you practice and perfect your English language skills, specifically tailored to your 107 syllabus!
+    
+    👈 **Use the sidebar menu to navigate between different practice areas:**
+    
+    * **📝 Writing Grader:** Submit your Problem/Solution essays (or even just partial paragraphs) for instant, detailed grading on your structure and grammar.
+    * **📖 Reading Practice:** Generate entirely unique, dynamic reading comprehension tests on random topics with a mix of True/False, Multiple Choice, and Fill-in-the-blank questions.
+    * **🎯 SSP Practice:** Take targeted quizzes specifically testing 107 grammar rules like infinitive of purpose, negative prefixes/suffixes, active/passive voice, and past simple vs. present perfect.
+    
+    **Select a practice area from the left to get started!**
+    """)
+
 # --- Page 1: Writing Grader ---
-if page == "Writing Grader":
+elif page == "Writing Grader":
     st.header("📝 Writing Grader")
     st.subheader("Problem/Solution Essay")
     
