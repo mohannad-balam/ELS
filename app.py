@@ -19,10 +19,19 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- Sidebar: API Key and Navigation ---
+try:
+    api_key = st.secrets["GEMINI_API_KEY"]
+except (KeyError, FileNotFoundError):
+    api_key = None
+
 with st.sidebar:
     st.title("🎓 ELS Assistant Settings")
-    st.markdown("Please enter your Google Gemini API key to proceed. [Get a free API key here](https://aistudio.google.com/app/apikey)")
-    api_key = st.text_input("Gemini API Key", type="password", placeholder="AIzaSy...")
+    
+    if not api_key:
+        st.markdown("Please enter your Google Gemini API key to proceed. [Get a free API key here](https://aistudio.google.com/app/apikey)")
+        api_key = st.text_input("Gemini API Key", type="password", placeholder="AIzaSy...")
+    else:
+        st.success("API Key successfully loaded securely!")
     
     if api_key:
         try:
@@ -225,10 +234,11 @@ You MUST output ONLY a valid JSON object. Do not include markdown formatting or 
                     try:
                         # Clean potential markdown if the model ignored instructions
                         clean_text = response_text.strip()
-                        if clean_text.startswith("```json"):
-                            clean_text = clean_text[7:]
-                        if clean_text.endswith("```"):
-                            clean_text = clean_text[:-3]
+                        
+                        start_idx = clean_text.find('{')
+                        end_idx = clean_text.rfind('}')
+                        if start_idx != -1 and end_idx != -1:
+                            clean_text = clean_text[start_idx:end_idx+1]
                             
                         data = json.loads(clean_text)
                         st.session_state.reading_data = data
@@ -378,10 +388,11 @@ You MUST output ONLY a valid JSON object. Do not include markdown formatting or 
                 if response_text:
                     try:
                         clean_text = response_text.strip()
-                        if clean_text.startswith("```json"):
-                            clean_text = clean_text[7:]
-                        if clean_text.endswith("```"):
-                            clean_text = clean_text[:-3]
+                        
+                        start_idx = clean_text.find('{')
+                        end_idx = clean_text.rfind('}')
+                        if start_idx != -1 and end_idx != -1:
+                            clean_text = clean_text[start_idx:end_idx+1]
                             
                         data = json.loads(clean_text)
                         st.session_state.ssp_data = data
